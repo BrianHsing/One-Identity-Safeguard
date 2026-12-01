@@ -25,5 +25,14 @@
     "bytes": 142347,
     "sha256": "713b0c0f0e3ec4acb9a1fafb3ad8c6115c7a3b17cccc6384b06d7e4928e3c1e3",
     "transformations": []
+  },
+  {
+    "file": "user-path-chrome.png",
+    "original_name": "1.png",
+    "library_file_id": null,
+    "version": 0,
+    "bytes": 41845,
+    "sha256": "8c5cfc8b55b94cbe2d9b3f53601a789fcb8f667f9388c617cae0f4c8cbc9e63d",
+    "transformations": []
   }
 ]

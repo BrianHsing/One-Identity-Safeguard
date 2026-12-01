@@ -18,7 +18,7 @@
 
 ## 腳本清單
 
-腳本放在 [代登範例目錄](../../examples/custom-app-login/README.md)。「Publisher 畫面」指 [SOP 圖 6](../sop/remoteapp-integration.md#42-建立發佈項目) 的發佈清單中是否有該項目。
+腳本放在 [代登範例目錄](../../examples/custom-app-login/README.md)。「Publisher 畫面」指 [SOP 圖 7](../sop/remoteapp-integration.md#42-建立發佈項目) 的發佈清單中是否有該項目。
 
 > [!TIP]
 > 大多數網頁腳本會自行補 `https://`，所以 `-asset` 填主機名稱、IP 或 `host:port`，**不要加 scheme**。例外見下表的「asset 格式」欄。
@@ -117,7 +117,7 @@ PGADMIN.ps1 的設計重點（pgAdmin 9.19 實測得出）：
 
 ### 2026-10-07：`cannot find Chrome binary`
 
-`<CUSTOMER_TEST_USER>` 互動測試成功，但 RemoteApp 以 `<CUSTOMER_REMOTEAPP_USER>` 執行，讀不到前者的 User PATH，約 3 秒後在建立 WebDriver 工作階段時出現 `cannot find Chrome binary (SessionNotCreated)`。改用 Machine PATH 並重建工作階段後，使用者回報成功。現行做法改以 `-BinaryPath` 明確指定 Chrome。
+`<CUSTOMER_TEST_USER>` 互動測試成功，但 RemoteApp 以 `<CUSTOMER_REMOTEAPP_USER>` 執行，讀不到前者的 User PATH，約 3 秒後在建立 WebDriver 工作階段時出現 `cannot find Chrome binary (SessionNotCreated)`。改用 Machine PATH（系統變數）並重建工作階段後，使用者回報成功。GUI 設定步驟與「加錯在使用者變數」的對照圖見 [SOP 步驟 2.4](../sop/remoteapp-integration.md#24-把-chrome-加入環境變數-path)。現行做法改以 `-BinaryPath` 明確指定 Chrome。
 
 **教訓：測試與驗收都要用 RemoteApp 實際執行帳戶。**
 

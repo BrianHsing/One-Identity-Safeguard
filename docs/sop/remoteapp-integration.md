@@ -10,7 +10,7 @@
 | 步驟 | 做什麼 | 在哪裡做 |
 |---|---|---|
 | [1](#步驟-1設定發佈主機的-remoteapp-原則) | 設定兩個 RemoteApp 登錄值 | 發佈主機 |
-| [2](#步驟-2部署-powershell-7selenium-與-chrome-for-testing) | 部署 PowerShell 7、Selenium 模組、Chrome for Testing 與 ChromeDriver | 發佈主機 |
+| [2](#步驟-2部署-powershell-7selenium-與-chrome-for-testing) | 部署 PowerShell 7、Selenium 模組、Chrome for Testing 與 ChromeDriver，並把 Chrome 加入系統 Path | 發佈主機 |
 | [3](#步驟-3放置代登腳本) | 放置代登腳本並設定權限 | 發佈主機 |
 | [4](#步驟-4在-publisher-建立發佈項目) | 建立發佈別名與 Launcher 命令列 | 發佈主機（Remote Application Publisher） |
 | [5](#步驟-5在-spp-建立資產與存取要求原則) | 建立資產、帳戶與 RDP 應用程式原則 | SPP |
@@ -73,6 +73,10 @@ flowchart LR
 - [ ] 已向客戶的微軟授權窗口確認是否需要 RDS CAL，結論已留存。
 - [ ] 發佈主機的 Windows 已啟用。
 - [ ] RemoteApp 執行帳戶是專用帳戶，不與一般使用者或管理員共用。PGADMIN.ps1 每次會清空該帳戶的 pgAdmin 伺服器清單，MSSQL.ps1 的 `-ResetProfile` 會清除該帳戶的 SSMS 設定。
+
+**Chrome 與環境變數**（只有網頁代登需要）
+
+- [ ] 使用原始網頁腳本時，`C:\Automation\chrome` 已加在**系統變數** Path（不是使用者變數），且 RemoteApp 執行帳戶已登出重登（見 [步驟 2.4](#24-把-chrome-加入環境變數-path)）。
 
 **密碼與命令列**
 
@@ -147,7 +151,7 @@ if (Test-Path -LiteralPath $key) {
 | PowerShell 7 x64 | `C:\Program Files\PowerShell\7\pwsh.exe` | Launcher 必須明確呼叫 `pwsh.exe` |
 | Selenium 模組 | `C:\Program Files\PowerShell\7\Modules\selenium` | 放在所有帳戶都讀得到的位置，不要裝在管理員自己的使用者模組目錄 |
 | ChromeDriver | `C:\Program Files\PowerShell\7\Modules\selenium\assemblies\chromedriver.exe` | 以實際載入模組的 `ModuleBase\assemblies` 為準；**不必**加入 PATH |
-| Chrome for Testing | `C:\Automation\chrome\chrome.exe` | 完整解壓縮 CfT 套件，不要放進 `C:\Program Files\Google\Chrome` |
+| Chrome for Testing | `C:\Automation\chrome\chrome.exe` | 完整解壓縮 CfT 套件，不要放進 `C:\Program Files\Google\Chrome`；使用原始網頁腳本時，資料夾須加入**系統變數** Path（見 [2.4](#24-把-chrome-加入環境變數-path)） |
 
 > [!IMPORTANT]
 > 自動化瀏覽器一律使用 **Chrome for Testing**，並與 ChromeDriver 使用**同一個發布版本**。CfT 不會自動更新，適合固定版本（[Google CfT 說明](https://developer.chrome.com/docs/automation-and-testing/chrome-for-testing)）；一般使用者的 Chrome 維持原本的更新管理，不要停用全機 Chrome 更新來解決自動化問題。
@@ -213,12 +217,42 @@ Start-SeDriver -Browser Chrome `
 
 `--ignore-certificate-errors` 會略過憑證錯誤，只限受控測試；正式環境應修正目標系統的憑證鏈與名稱（[Chromium 參數定義](https://chromium.googlesource.com/chromium/src/+/5a60c8bb002e4573dd0809f4a78d56b4c9720add/chrome/common/chrome_switches.cc)、[ChromeOptions 說明](https://developer.chrome.com/docs/chromedriver/capabilities)）。
 
+### 2.4 把 Chrome 加入環境變數 Path
+
+| 腳本 | 是否需要 |
+|---|---|
+| 改良版 SPS.ps1 | 不需要，以 `-ChromePath`（預設 `C:\Automation\chrome\chrome.exe`）指定瀏覽器 |
+| 原始網頁腳本（ApexOne、Fortigate 等 15 支） | **需要**。這些腳本只寫 `-Browser chrome`，靠 Path 找 `chrome.exe`，沒加會出現 `cannot find Chrome binary` |
+| MSSQL.ps1、PGADMIN.ps1 | 不需要（不使用 Chrome） |
+
+ChromeDriver 不必加入 Path，模組會從自己的 `assemblies` 載入。
+
+**設定方式（GUI）**：
+
+1. 以系統管理員登入發佈主機，執行 `sysdm.cpl` →「進階」→「環境變數」。
+2. 在下半部的 **系統變數(S)** 選 `Path` →「編輯」→「新增」，填入資料夾 `C:\Automation\chrome`（不是 `chrome.exe`）→ 一路按「確定」。
+3. RemoteApp 執行帳戶**登出並重建工作階段**（已開啟的工作階段不會取得新的 Path）。只按「中斷連線」不算。
+4. 以 RemoteApp 執行帳戶開新的 PowerShell 7 核對：
+
+```powershell
+whoami
+$env:Path -split ';' | Where-Object { $_ -like '*Automation*' }
+Get-Command chrome.exe -ErrorAction SilentlyContinue | Select-Object Source
+```
+
+應看到 `C:\Automation\chrome`，且 `Source` 為 `C:\Automation\chrome\chrome.exe`。
+
+> [!WARNING]
+> **要加在「系統變數」，不要加在上半部的「使用者變數」。** 使用者變數只對當時登入的那個帳戶有效。RemoteApp 若以另一個帳戶（例如 `sg_svc`）執行，就讀不到這個 Path，會出現 `cannot find Chrome binary`（2026-10-07 案例，見 KB-003）。
+
+![administrator 的使用者變數 Path 含 C:\Automation\chrome](../../images/sop/remoteapp-host-options/user-path-chrome.png)
+
+圖 5：實驗室發佈主機上，`C:\Automation\chrome` 加在 **administrator 的使用者變數** Path。這只對 administrator 有效，以 administrator 測試會成功，換成 RemoteApp 執行帳戶就會失敗；正式環境請改加在系統變數。
+
 <details>
-<summary>舊腳本仍以名稱尋找 Chrome 時：補上 Machine PATH 的腳本</summary>
+<summary>用指令碼加入系統 Path（保留異動紀錄）</summary>
 
-標準做法以 `-BinaryPath` 指定瀏覽器，不需要 PATH。只有仍以名稱尋找 Chrome 的舊腳本才需要這段。PATH 要填**資料夾**（`C:\Automation\chrome`），不是 `chrome.exe`。
-
-User PATH 只屬於該帳號，RemoteApp 若以另一個帳號執行就讀不到；Machine PATH 是全機設定。已開啟的程序不會取得新的 PATH，必須登出並重建該帳號的 RDS 工作階段（[環境變數範圍與繼承](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_environment_variables)）。
+User PATH 只屬於該帳號，Machine PATH 是全機設定（[環境變數範圍與繼承](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_environment_variables)）。
 
 存為 `C:\Automation\Set-AutomationPath.ps1`，以系統管理員執行。它保留原 PATH 順序、只補上 Chrome 目錄，並把異動前後的值寫入 CSV：
 
@@ -305,13 +339,13 @@ Publisher 1.0.1.1905 的行為（[官方原始碼](https://github.com/OneIdentit
 
 ![Publisher 齒輪選單與 Host Options](../../images/sop/remoteapp-host-options/publisher-host-options.png)
 
-圖 5：Publisher 1.0.1.1905 的 Host Options，**Allow Unlisted Remote Programs** 已勾選。Timeout／Logoff 為原案例設定，不是建議值，請勿照抄。
+圖 6：Publisher 1.0.1.1905 的 Host Options，**Allow Unlisted Remote Programs** 已勾選。Timeout／Logoff 為原案例設定，不是建議值，請勿照抄。
 
 ### 4.2 建立發佈項目
 
 ![Remote Application Publisher 的 11 筆發佈項目](../../images/kb/custom-app-login/remote-application-publisher.png)
 
-圖 6：Publisher 1.0.3.48455 的發佈清單（使用者提供）。ApexOne 的 Program Path 為 `||ApexOne`，Command Line 呼叫 `pwsh.exe`；Fortigate 的命令列被裁切。
+圖 7：Publisher 1.0.3.48455 的發佈清單（使用者提供）。ApexOne 的 Program Path 為 `||ApexOne`，Command Line 呼叫 `pwsh.exe`；Fortigate 的命令列被裁切。
 
 每個項目核對 **Name**、**Full Name**、**Program Path** 與 **Command Line**。Name 就是別名，SPP 原則要填 `||<Name>`。
 
@@ -448,19 +482,19 @@ Publisher 1.0.1.1905 的行為（[官方原始碼](https://github.com/OneIdentit
 
 ![SPP RDP 應用程式類型](../../images/sop/spp-remoteapp-type.jpg)
 
-圖 7：名稱 ApexOne-RemoteApp，選取工作階段／RDP 應用程式。
+圖 8：名稱 ApexOne-RemoteApp，選取工作階段／RDP 應用程式。
 
 ![SPP SPS 連線原則與 RDP 主機資產](../../images/sop/spp-remoteapp-host.jpg)
 
-圖 8：目錄帳戶 sg_svc、RDP 主機資產 App、應用程式顯示名稱 ApexOne。
+圖 9：目錄帳戶 sg_svc、RDP 主機資產 App、應用程式顯示名稱 ApexOne。
 
 ![SPP 應用程式別名欄位](../../images/sop/spp-remoteapp-alias.jpg)
 
-圖 9：應用程式別名 `||ApexOne`。
+圖 10：應用程式別名 `||ApexOne`。
 
 ![核准者與所需核准數量](../../images/sop/spp-approver.jpg)
 
-圖 10：核准欄位位置（取自一般 RDP 原則，需要 1 人、sgadmin）。
+圖 11：核准欄位位置（取自一般 RDP 原則，需要 1 人、sgadmin）。
 
 ## 步驟 6：在 SPS 設定通道原則並指派到 Connection
 
@@ -481,15 +515,15 @@ Publisher 1.0.1.1905 的行為（[官方原始碼](https://github.com/OneIdentit
 
 ![SPS Drawing 與側錄設定](../../images/sop/sps-remoteapp-drawing.jpg)
 
-圖 11：safeguard_default 原則，Drawing 的 Record audit trail 已勾選。
+圖 12：safeguard_default 原則，Drawing 的 Record audit trail 已勾選。
 
 ![SPS Dynamic virtual channel 與 Custom 通道](../../images/sop/sps-remoteapp-channels.jpg)
 
-圖 12：同一原則的 Dynamic virtual channel，以及 Custom 的 `rail`、`rail_ri`、`rail_wi`。下方 Clipboard 是現場既有值，不是必要設定。
+圖 13：同一原則的 Dynamic virtual channel，以及 Custom 的 `rail`、`rail_ri`、`rail_wi`。下方 Clipboard 是現場既有值，不是必要設定。
 
 ![RDP Connection 的 Channel policy 指派位置](../../images/sop/sps-rdp-policy-assignment.jpg)
 
-圖 13：Connection 的 Channel policy 欄位（局部畫面，未含 Connection 名稱）。
+圖 14：Connection 的 Channel policy 欄位（局部畫面，未含 Connection 名稱）。
 
 ## 步驟 7：申請、啟動與驗收
 
@@ -499,7 +533,7 @@ Publisher 1.0.1.1905 的行為（[官方原始碼](https://github.com/OneIdentit
 
 ![SPP 使用者申請與核准入口](../../images/sop/spp-home.jpg)
 
-圖 14：SPP 首頁的「我的要求」、「新要求」與「核准」入口。
+圖 15：SPP 首頁的「我的要求」、「新要求」與「核准」入口。
 
 | 驗收項目 | 必須看到的結果 | 保存的證據 |
 |---|---|---|
@@ -516,6 +550,7 @@ Publisher 1.0.1.1905 的行為（[官方原始碼](https://github.com/OneIdentit
 - [ ] 步驟 1 的兩個 DWORD 符合核准值，並留有原值紀錄。
 - [ ] 步驟 4.1 Host Options 儲存後已重新查值，未混用 Disable Allow List。
 - [ ] 步驟 2.3 的檢查以 RemoteApp 執行帳戶完成，Chrome 與 driver 版本一致。
+- [ ] 使用原始網頁腳本時，步驟 2.4 的 Path 核對以 RemoteApp 執行帳戶完成，看得到 `C:\Automation\chrome`。
 - [ ] 腳本日誌開頭的「腳本位置」與 Publisher 的 `-File` 一致，執行帳號是 RemoteApp 執行帳戶。
 - [ ] 特殊字元密碼與 `-asset` 格式已實測。
 - [ ] 由 SPP／RemoteApp 入口重測成功；側錄與多人使用已各自驗收。
@@ -530,7 +565,7 @@ Publisher 1.0.1.1905 的行為（[官方原始碼](https://github.com/OneIdentit
 | Host Options 已勾選但沒生效 | 啟動程式 | 機碼不存在、儲存權限或 GPO 蓋掉；依步驟 4.1 查實際值，不要改勾 Disable Allow List |
 | RemoteApp 遭拒或圖形異常 | 啟動程式 | 核對別名、程式權限、步驟 1 的兩個 DWORD 與有效 GPO；不要直接放寬所有程式 |
 | 程式閃退且沒有日誌 | 腳本 | 確認 `-File` 路徑正確、Launcher 呼叫的是 `pwsh.exe`、日誌位置可寫入。`#requires` 失敗發生在腳本執行前，不會留下日誌 |
-| `cannot find Chrome binary (SessionNotCreated)` | 瀏覽器啟動 | 執行帳戶讀不到 Chrome：以 `-BinaryPath` 指定，或改用 Machine PATH 並重建工作階段；核對檔案權限 |
+| `cannot find Chrome binary (SessionNotCreated)` | 瀏覽器啟動 | 執行帳戶讀不到 Chrome：最常見是 Path 加在管理員的**使用者變數**。改加在系統變數並重建工作階段（[步驟 2.4](#24-把-chrome-加入環境變數-path)），或以 `-BinaryPath` 指定；核對檔案權限 |
 | `only supports Chrome version ...` | 瀏覽器啟動 | Chrome 與 driver 版本不符：換成同版本 CfT 成套檔案，確認沒有用到 assemblies 內的舊 driver |
 | WebDriver.dll 載入失敗 | 瀏覽器啟動 | 用 Windows PowerShell 5.1 執行了；改用 PowerShell 7 |
 | 無法辨識 `Start-SeDriver` | 瀏覽器啟動 | 模組沒有載入，或執行帳戶讀不到模組目錄 |
@@ -651,12 +686,13 @@ finally {
 | 發佈主機觀察 | 本案發佈主機未安裝 RDSH 角色，以 Remote Application Publisher 發佈，RemoteApp 可正常啟動（遠端桌面管理模式，最多 2 個同時工作階段）；Windows 尚未啟用，正式環境須啟用。RDS CAL 需求依授權窗口結論 |
 | 圖 1 | 設定說明圖，不是實機結果 |
 | 圖 2 | 只呈現登錄值，不代表有效 GPO 或代登成功 |
-| 圖 5 | Publisher 1.0.1.1905；未證明已按 Save |
-| 圖 6 | 使用者提供的 Publisher 1.0.3.48455 畫面，與圖 5 版本不同；只證明設定方式，不代表每筆都登入成功 |
-| 圖 7–9 | 實驗室填寫的未儲存表單；App 資產是否已安裝 ApexOne 發佈項目未確認；sg_svc 為示範值 |
-| 圖 10 | 一般 RDP 原則的核准欄位，不是 RemoteApp 原則的完成紀錄 |
-| 圖 11–13 | 只證明通道配置，未證明可回放的 RemoteApp 側錄；圖 13 不含 Connection 名稱 |
-| 圖 14 | 入口定位圖，不是申請成功的證據 |
+| 圖 5 | 實驗室的 administrator 使用者變數 Path，作為「加錯位置」的對照；不代表 RemoteApp 執行帳戶讀得到 |
+| 圖 6 | Publisher 1.0.1.1905；未證明已按 Save |
+| 圖 7 | 使用者提供的 Publisher 1.0.3.48455 畫面，與圖 6 版本不同；只證明設定方式，不代表每筆都登入成功 |
+| 圖 8–10 | 實驗室填寫的未儲存表單；App 資產是否已安裝 ApexOne 發佈項目未確認；sg_svc 為示範值 |
+| 圖 11 | 一般 RDP 原則的核准欄位，不是 RemoteApp 原則的完成紀錄 |
+| 圖 12–14 | 只證明通道配置，未證明可回放的 RemoteApp 側錄；圖 14 不含 Connection 名稱 |
+| 圖 15 | 入口定位圖，不是申請成功的證據 |
 | 尚未驗收 | Launcher 與 RDS 發佈精靈的安裝畫面、側錄回放、多人同時使用 |
 
 ## 相關文件
