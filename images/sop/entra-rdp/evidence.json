@@ -1,0 +1,255 @@
+[
+  {
+    "file": "azure-vm-role-assignment.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "00:58",
+    "crop": [
+      0,
+      110,
+      1920,
+      500
+    ],
+    "redaction_rectangles": [
+      [
+        266,
+        222,
+        614,
+        248
+      ],
+      [
+        180,
+        306,
+        232,
+        336
+      ],
+      [
+        512,
+        306,
+        782,
+        336
+      ],
+      [
+        1562,
+        50,
+        1912,
+        86
+      ]
+    ],
+    "sha256": "7e112ff771481ff677ae48fdf75eab04fc46a59e0dd7192499f0d7b8c518ee4e"
+  },
+  {
+    "file": "entra-software-oath-enable.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "03:27",
+    "crop": [
+      0,
+      110,
+      1920,
+      620
+    ],
+    "redaction_rectangles": [],
+    "sha256": "86691823b117e5e5ffb219aee26f3cca9ada6191d7ef8bee95704c8323dde02a"
+  },
+  {
+    "file": "security-info-other-app.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "06:04",
+    "crop": [
+      0,
+      280,
+      1300,
+      960
+    ],
+    "redaction_rectangles": [],
+    "sha256": "3b82a3c18eda5388e9992d9925de756b86821a9268afa05a3da7b5a0a5cc9bab"
+  },
+  {
+    "file": "security-info-added.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "09:32",
+    "crop": [
+      0,
+      280,
+      1300,
+      960
+    ],
+    "redaction_rectangles": [],
+    "sha256": "5c23b1584fa726666f1687f5a3a115e07c5904af60e8acd2ed3068f158d79500"
+  },
+  {
+    "file": "sps-rdp-settings-new.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "12:50",
+    "crop": [
+      250,
+      180,
+      1900,
+      1030
+    ],
+    "redaction_rectangles": [],
+    "sha256": "9d81d6c56a7abeeca7e2af41ceb82a5d024a4ecfe69230b396631652293b9a56"
+  },
+  {
+    "file": "sps-rdp-settings-auth-mode.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "34:48",
+    "crop": [
+      250,
+      200,
+      1900,
+      700
+    ],
+    "redaction_rectangles": [],
+    "sha256": "13a4401ee0ccbef695854057c94a8bd495d4d55ce77ebc60fa07bf3ba89ffe34"
+  },
+  {
+    "file": "sps-connection-rdp-settings.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "15:56",
+    "crop": [
+      250,
+      200,
+      1900,
+      1000
+    ],
+    "redaction_rectangles": [],
+    "sha256": "0d2d3fd15ebf0ebaa3a9f278e3589b3471055ed8346dacc57e4029fc576944db"
+  },
+  {
+    "file": "spp-other-directory-asset.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "21:04",
+    "crop": [
+      96,
+      120,
+      1100,
+      1000
+    ],
+    "redaction_rectangles": [],
+    "sha256": "88052659c8a68c87bc8690e057fa8eebb85c3490b5b526631f17bf633a64ca60"
+  },
+  {
+    "file": "spp-entra-account-password-totp.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "30:20",
+    "crop": [
+      96,
+      120,
+      1240,
+      720
+    ],
+    "redaction_rectangles": [],
+    "sha256": "3e9bd3bbefdb4b3780fe198ee23648be55a82274b9fae1d45523f57bfe6ccc85"
+  },
+  {
+    "file": "spp-vm02-network-address.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "29:31",
+    "crop": [
+      96,
+      120,
+      1120,
+      820
+    ],
+    "redaction_rectangles": [],
+    "sha256": "0b87252daba3b45e7d9df38f7473e7ece9d3403acc0003688bba14727964207e"
+  },
+  {
+    "file": "spp-policy-directory-account.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "30:37",
+    "crop": [
+      96,
+      140,
+      1910,
+      840
+    ],
+    "redaction_rectangles": [],
+    "sha256": "de0e15aec7caca5dc32cad89957e19dab6aab177b9d525f5b6612e8b29efd8af"
+  },
+  {
+    "file": "dns-a-record-vm02.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "24:25",
+    "crop": [
+      550,
+      110,
+      1900,
+      1020
+    ],
+    "redaction_rectangles": [
+      [
+        528,
+        631,
+        645,
+        650
+      ]
+    ],
+    "sha256": "790bebebfdc04d59d005f57bac7e375979ea3818bb5867aa8c40071a642da875"
+  },
+  {
+    "file": "sps-naming-search-domain.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "26:34",
+    "crop": [
+      250,
+      140,
+      1900,
+      920
+    ],
+    "redaction_rectangles": [],
+    "sha256": "6fbb646b20016b064269bcbd702ce236d958b99b5e7768acedcffae6fc4ce4d5"
+  },
+  {
+    "file": "spp-network-dns-suffix.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "32:55",
+    "crop": [
+      96,
+      180,
+      800,
+      800
+    ],
+    "redaction_rectangles": [],
+    "sha256": "7d70e1a1142c9da3c225be3c8da9a002f3a7d2321a2e515432c5e461943aca75"
+  },
+  {
+    "file": "spp-request-password-otp.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "43:44",
+    "crop": [
+      96,
+      180,
+      1900,
+      760
+    ],
+    "redaction_rectangles": [],
+    "sha256": "e448469b87deaffcfbe4375546d7ac58b370d393294cfe769e0fa667d1211e5a"
+  },
+  {
+    "file": "vm02-session-logged-in.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "36:05",
+    "crop": [
+      0,
+      40,
+      1280,
+      980
+    ],
+    "redaction_rectangles": [],
+    "sha256": "6cdc78aff2d1050bfac14e9abb7349fb6d7a1e9ff1360e3fa4e69559d58d79da"
+  },
+  {
+    "file": "spp-audit-player.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "41:05",
+    "crop": [
+      400,
+      200,
+      1520,
+      840
+    ],
+    "redaction_rectangles": [],
+    "sha256": "30a0268f56fbe07227962dc699971f7085a43a86fee1a4ea11587c54422dc83a"
+  }
+]

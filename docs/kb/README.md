@@ -10,6 +10,9 @@
 | KB-004 | [Player 回放與簽章、時間戳記驗證](sps-player-signature-timestamp.md) | SPS 9.0 案例紀錄；Player 版本未記錄，未獨立重現 |
 | KB-005 | [SPP 固定密碼重設與簽回後觸發](spp-fixed-password-windows.md) | 使用者 AIX／SPP 9.0 Windows lab 案例；公開版僅靜態與合成測試，03:00 自然觸發待確認 |
 | KB-006 | [SPP 資產、帳號與密碼 CSV 匯入](spp-csv-import.md) | 使用者確認資產、帳號與密碼測試成功；版本未記錄，公開範例僅靜態驗證 |
+| KB-007 | [Entra ID 帳號 RDP 登入出現 AADSTS293004](entra-rdp-aadsts293004.md) | 2026-12-15 Azure VM 實驗室案例；依錯誤訊息與對話紀錄整理，無截圖 |
+| KB-008 | [SPP 無法下載 RDP 檔：無法判定系統的 IP 位址 (90012)](spp-rdp-hostname-resolution-90012.md) | SPP 9.0 實驗室錄影，2026-12-16 修正 DNS 尾碼後通過 |
+| KB-009 | [SCALUS 啟動 RDP 出現載入錯誤（範本 screen mode 錯字）](scalus-rdp-template-screen-mode.md) | SCALUS 2.0.0 實驗室錄影，2026-12-16 修正範本後通過；未確認是否為預設範本 |
 
 ## 來源與保存
 

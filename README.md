@@ -98,6 +98,7 @@ SPP 處理申請與核准，SPS 依連線及通道原則代理工作階段。是
 - [備份](docs/sop/spp-backup.md)<br>
 - [Active Directory 整合](docs/sop/spp-active-directory.md)<br>
 - [Microsoft Entra ID 整合](docs/sop/spp-entra-id.md)<br>
+- [以 Entra ID 帳號代登 Azure VM（RDP）](docs/sop/spp-entra-rdp-injection.md)<br>
 
 ## SPS 管理者進階設定（選用）
 
@@ -132,3 +133,6 @@ SPP 處理申請與核准，SPS 依連線及通道原則代理工作階段。是
 - [SPP 固定密碼重設與簽回後觸發](docs/kb/spp-fixed-password-windows.md)（[PowerShell 腳本與設定範例](examples/spp-fixed-password/README.md)）
 
 - [SPP 資產、帳號與密碼 CSV 匯入](docs/kb/spp-csv-import.md)（[獨立 CSV 範例](examples/spp-csv-import/README.md)）
+- [Entra ID 帳號 RDP 登入出現 AADSTS293004](docs/kb/entra-rdp-aadsts293004.md)
+- [SPP 無法下載 RDP 檔：無法判定系統的 IP 位址 (90012)](docs/kb/spp-rdp-hostname-resolution-90012.md)
+- [SCALUS 啟動 RDP 出現載入錯誤（範本 screen mode 錯字）](docs/kb/scalus-rdp-template-screen-mode.md)
