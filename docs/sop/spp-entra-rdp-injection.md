@@ -39,7 +39,7 @@
 | SPP 目錄資產名稱 | 例：`Entra ID - <CUSTOMER_ENTRA_DOMAIN>` |
 | DNS 區域與搜尋網域 | `<CUSTOMER_AD_DOMAIN>`，SPP 與 SPS 都要能用短名稱解析 VM |
 | SPS RDP Settings | 建議專用名稱，例：`EntraID_Only` |
-| SPS 連線原則 | 建議專用原則，不直接改共用的 `safeguard_rdp`（理由見注意事項） |
+| SPS 連線原則 | 專用原則，例：`EntraID_rdp`；To 填 SPS 自己的 IP `<CUSTOMER_SPS_IP>/32`，專用連接埠例 `3390` |
 
 ## 操作步驟
 
@@ -171,7 +171,14 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    圖 13：SPP 網路介面加入 DNS 尾碼 brian.local。
 
-### 第七階段 SPS：RDP Settings 只啟用 Entra ID 驗證
+### 第七階段 SPS：專用 RDP Settings 與專用連線原則（與 NTLM 並存）
+
+SPS 的一組 RDP Settings 不能同時勾 NTLM 和 Entra ID 給同一批主機用：Entra 加入的 VM 要走 Entra ID 驗證，AD 主機要走 NTLM。做法是保留原本的 `safeguard_rdp`（3389、NTLM）不動，另建一條只給 Entra 主機用的連線原則，用不同的連接埠區分。
+
+| 連線原則 | To | Port | RDP settings | 用途 |
+|---|---|---|---|---|
+| `safeguard_rdp`（既有） | `0.0.0.0/0` | 3389 | 原本的 NTLM 設定 | AD 與本機帳號主機 |
+| `EntraID_rdp`（新增） | SPS 的 IP，本次 `10.16.10.121/32` | 3390 | `EntraID_Only` | Entra 加入的 VM |
 
 1. 到 **Traffic Controls > RDP > Settings**，按 **+** 新增一組設定，命名 `EntraID_Only`。新增時預設勾選的是 NTLM。
 
@@ -185,26 +192,40 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    圖 15：NTLM 已取消、Entra ID 已勾選。
 
-3. 到 **Traffic Controls > RDP > Connections**，把 SPP 引用的連線原則 **RDP settings** 改為 `EntraID_Only`，按 **Commit**。
+3. 到 **Traffic Controls > RDP > Connections**，按 **+** 新增連線原則 `EntraID_rdp`：
+   - **From**：`0.0.0.0/0`
+   - **To**：SPS 自己的 IP 加 `/32`（本次 `10.16.10.121/32`）。這一欄是「用戶端連進 SPS 的位址」，**不是目標主機的 IP**。
+   - **Port**：`3390`，不可與 `safeguard_rdp` 的 3389 相同。
+   - **Target**：Inband destination selection，Targets 為 `*`、3389（目標主機本身的 RDP 埠）。
 
-   ![SPS 連線原則套用 EntraID_Only](../../images/sop/entra-rdp/sps-connection-rdp-settings.png)
+   ![SPS 新增 EntraID_rdp 連線原則](../../images/sop/entra-rdp/sps-connection-entraid-rdp.png)
 
-   圖 16：safeguard_rdp 的 RDP settings 改為 EntraID_Only。
+   圖 16：EntraID_rdp 的 To 為 SPS 的 IP、Port 為 3390，Target 採 Inband destination selection。
 
-本次實驗室直接修改共用的 `safeguard_rdp`。正式環境應另建專用連線原則（不同監聽連接埠或 IP），否則同一原則下以 NTLM 代登的 AD 主機會受影響。
+4. 同一條原則往下，**RDP settings** 選 `EntraID_Only`。其餘欄位（Channel policy、Usermapping policy、Audit policy、Backup policy、Credential Store）以及最下方 **Functions shared with SPP** 的勾選，都比照 `safeguard_rdp`。按 **Commit**。
+
+   ![EntraID_rdp 套用 EntraID_Only](../../images/sop/entra-rdp/sps-connection-rdp-settings.png)
+
+   圖 17：EntraID_rdp 的 RDP settings 為 EntraID_Only，其餘原則與 safeguard_rdp 相同。
+
+5. 確認用戶端到 SPS 的新連接埠可達：`Test-NetConnection <CUSTOMER_SPS_IP> -Port 3390`。
+
+為什麼不能兩條都用 3389：SPS 由上往下比對連線原則，`safeguard_rdp` 的 `0.0.0.0/0`、3389 會先攔下所有連線，Entra 主機就會被 NTLM 處理而失敗。原廠社群對多條連線原則的建議也是以連接埠區分。[One Identity 社群說明](https://www.oneidentity.com/community/safeguard/f/forum/36357/spp-entitlements-connect-to-sps-profile) 實驗室曾把 To 誤填成目標 VM 的 IP，結果 SPP 產生的 RDP 檔直接連向 VM、沒有經過 SPS。
 
 ### 第八階段 SPP：存取要求原則改用目錄帳戶
 
 在權利新增存取要求原則（本次 `Entra ID_RDP`），要求類型選「工作階段 > RDP」：
 
-1. **安全性** 分頁的 **SPS 連線原則** 選第七階段套用 EntraID_Only 的連線原則。
+1. **安全性** 分頁的 **SPS 連線原則** 選第七階段建立的 `EntraID_rdp`。
 2. **以資產為基礎的工作階段存取** 選 **目錄帳戶**，按 **瀏覽** 選第三階段的帳號。帳號必須掛在目錄類型資產下才會出現在清單中。
 3. 不勾選「在簽入後變更密碼」。Other Directory 帳號的密碼變更不會寫回 Entra，勾選只會讓 SPP 記錄與實際密碼不一致。
 4. **範圍** 加入目標 VM 資產。
 
 ![存取要求原則安全性分頁](../../images/sop/entra-rdp/spp-policy-directory-account.png)
 
-圖 17：SPS 連線原則為 safeguard_rdp，以資產為基礎的工作階段存取選目錄帳戶 brian.hsing。
+圖 18：SPS 連線原則為 EntraID_rdp，以資產為基礎的工作階段存取選目錄帳戶 brian.hsing。
+
+**SPS 連線原則的 To 或 Port 改過之後，要回 SPP 重新指定一次。** SPP 依連線原則的 To 位址與連接埠產生 RDP 連線資訊，[原廠說明可用明確的 To 位址指定 SPS 介面](https://support.oneidentity.com/technical-documents/one-identity-safeguard-for-privileged-passwords/7.1/administration-guide/140)。實驗室在 SPS 修改並 Commit 之後，SPP 下載的 RDP 檔仍帶舊位址；到這個存取要求原則把 SPS 連線原則改選別的、儲存，再選回 `EntraID_rdp`、儲存，重新申請後才帶出 `10.16.10.121:3390`。這個處理方式與[原廠人員在社群的建議](https://www.oneidentity.com/community/safeguard/f/forum/39640/customize-session-port/92104)一致。
 
 ### 第九階段 申請與驗收
 
@@ -212,25 +233,28 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    ![SPP 要求與 OTP 欄位](../../images/sop/entra-rdp/spp-request-password-otp.png)
 
-   圖 18：要求面板包含連線字串與 MFA 代碼 (OTP)，內容預設遮蔽。
+   圖 19：要求面板包含連線字串與 MFA 代碼 (OTP)，內容預設遮蔽。
 
 2. mstsc 出現遠端桌面連線提示時，核對連線對象為 SPS 後允許。登入後應直接進入目標 VM 桌面，不需手動輸入 Entra 密碼或驗證碼。
 
    ![已代登進入 vm02](../../images/sop/entra-rdp/vm02-session-logged-in.png)
 
-   圖 19：經 SPS 連入 vm02，電腦名稱 vm02、工作群組 WORKGROUP（只加入 Entra ID，未加入 AD 網域，屬正常）。
+   圖 20：經 SPS 連入 vm02，電腦名稱 vm02、工作群組 WORKGROUP（只加入 Entra ID，未加入 AD 網域，屬正常）。
 
 3. 到 SPP「報告 > 活動中心」或 SPS Search 開啟此工作階段錄影，確認可播放。
 
    ![SPP 活動中心錄影播放](../../images/sop/entra-rdp/spp-audit-player.png)
 
-   圖 20：在 SPP 活動中心以 One Identity Session Audit Player 回放這次工作階段，可看到 vm02 的 Server Manager 畫面。
+   圖 21：在 SPP 活動中心以 One Identity Session Audit Player 回放這次工作階段，可看到 vm02 的 Server Manager 畫面。
+
+使用 SCALUS 啟動時，確認 SCALUS **Applications > WindowsRDPDesktopOrApp** 範本的連接埠沒有寫死。若範本有 `server port:i:3389`，SCALUS 產生的檔案會連到 3389、落入 `safeguard_rdp`，Entra 主機登入失敗；改成 `server port:i:%Port%` 後，連接埠會跟著 SPP 給的值。
 
 | 測試項目 | 通過條件 | 本次結果 |
 |---|---|---|
-| 下載 RDP 檔 | 使用者名稱連線字串結尾為 `帳號@網域%裝置名稱` | 通過：`brian.hsing@yhisec.com%vm02` |
+| 下載 RDP 檔 | `full address` 為 SPS 位址加專用連接埠；連線字串結尾為 `帳號@網域%裝置名稱` | 通過：`10.16.10.121:3390`、`brian.hsing@yhisec.com%vm02` |
 | 手動開啟 RDP 檔代登 | 直接進入目標桌面 | 通過 |
-| SCALUS 啟動代登 | 直接進入目標桌面 | 通過 |
+| SCALUS 啟動代登 | 直接進入目標桌面 | 通過（範本連接埠改為 `%Port%` 後） |
+| NTLM 主機並存 | AD 主機經 `safeguard_rdp`、3389 仍可代登 | 通過 |
 | 錄影回放 | SPP／SPS 可播放 | 通過 |
 | 登入身分 | `whoami` 顯示 `azuread\` 帳號 | 未記錄，驗收時補做 |
 | 負向測試 | 移除 VM 登入角色後應被拒 | 未測 |
@@ -245,6 +269,8 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 | 無法判定系統 'vm02' 的 IP 位址 (56)。(90012) | SPP 無法解析資產網路位址 | [KB-008](../kb/spp-rdp-hostname-resolution-90012.md) |
 | 連線字串出現 `帳號@網域@網域` | SPP 帳號名稱填了完整 UPN | 第三階段步驟 3 |
 | Your account is configured to prevent you from using this device | 代登帳號沒有 VM 登入角色 | 第一階段 |
+| mstsc 錯誤碼 0x904；SPS 日誌為 `connection='safeguard_rdp'`、NTSTATUS `C000006D` | Entra 主機的連線走到 3389 的 NTLM 原則：RDP 檔或 SCALUS 範本的連接埠不是專用埠 | 第七、九階段 |
+| RDP 檔的 `full address` 是目標 VM 的 IP 或舊位址 | 連線原則 To 填錯，或修改後 SPP 尚未重新指定連線原則 | 第七、八階段 |
 | The sign-in method you're trying to use isn't allowed | 條件式存取要求的驗證方法 TOTP 無法滿足 | 第二、四階段 |
 
 ### 安全與維運
@@ -253,7 +279,7 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 - 經 SPS 的連線由 SPP 核准流程與 SPS 錄影控管；Entra 的 RBAC 仍然有效（帳號沒角色就登不進去），但「誰可以申請」改由 SPP 權利決定，需寫入設計文件。
 - 代登帳號密碼由 Entra 端維護，SPP 無法自動輪換。訂出密碼到期與更新的負責窗口。
 - 錄影、SCALUS 日誌（`%LOCALAPPDATA%\SCALUS\logs\launches`）與下載的 RDP 檔都含申請權杖；測試後簽入申請並清除本機暫存檔。
-- 本次測試修改了 `safeguard_rdp` 的 RDP settings 與 SPS 搜尋網域。結束測試時依原值回復，或改為專用原則。
+- 本次測試修改了 SPS 的 DNS 搜尋網域，並新增 3390 監聽。防火牆只需對用戶端網段開放 SPS 的 3390，`safeguard_rdp` 維持原設定。
 
 ## 相關文件
 

@@ -103,19 +103,6 @@
     "sha256": "13a4401ee0ccbef695854057c94a8bd495d4d55ce77ebc60fa07bf3ba89ffe34"
   },
   {
-    "file": "sps-connection-rdp-settings.png",
-    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
-    "video_time": "15:56",
-    "crop": [
-      250,
-      200,
-      1900,
-      1000
-    ],
-    "redaction_rectangles": [],
-    "sha256": "0d2d3fd15ebf0ebaa3a9f278e3589b3471055ed8346dacc57e4029fc576944db"
-  },
-  {
     "file": "spp-other-directory-asset.png",
     "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
     "video_time": "21:04",
@@ -153,19 +140,6 @@
     ],
     "redaction_rectangles": [],
     "sha256": "0b87252daba3b45e7d9df38f7473e7ece9d3403acc0003688bba14727964207e"
-  },
-  {
-    "file": "spp-policy-directory-account.png",
-    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
-    "video_time": "30:37",
-    "crop": [
-      96,
-      140,
-      1910,
-      840
-    ],
-    "redaction_rectangles": [],
-    "sha256": "de0e15aec7caca5dc32cad89957e19dab6aab177b9d525f5b6612e8b29efd8af"
   },
   {
     "file": "dns-a-record-vm02.png",
@@ -291,5 +265,41 @@
     ],
     "redaction_rectangles": [],
     "sha256": "fed04a62f294ebd5400a95459cbe6865270805a5c2f6d3de60d7051bc774e63e"
+  },
+  {
+    "file": "sps-connection-entraid-rdp.png",
+    "source": "使用者提供截圖 2026-12-16",
+    "crop": [
+      250,
+      120,
+      1900,
+      850
+    ],
+    "redaction_rectangles": [],
+    "sha256": "9e14db57fe393cd657fd0ec97ea81405316f91e42bb1af97dccf7b041c39863d"
+  },
+  {
+    "file": "sps-connection-rdp-settings.png",
+    "source": "使用者提供截圖 2026-12-16",
+    "crop": [
+      250,
+      120,
+      1900,
+      620
+    ],
+    "redaction_rectangles": [],
+    "sha256": "34ff05881b55328cace3ff42dc5688f179ca8cc02177fa049b9711fac7463d26"
+  },
+  {
+    "file": "spp-policy-directory-account.png",
+    "source": "使用者提供截圖 2026-12-16",
+    "crop": [
+      96,
+      0,
+      1910,
+      730
+    ],
+    "redaction_rectangles": [],
+    "sha256": "accb44afdc867dce59c99d1efe404a068ad227c79c04eb4d3f86537268a23a67"
   }
 ]

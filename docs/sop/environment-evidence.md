@@ -30,7 +30,7 @@
 | [SPP 備份](spp-backup.md) | 既有自動備份完成清單 | 離機副本、解密與隔離還原 |
 | [AD](spp-active-directory.md)／[Defender](defender-integration.md) | SPP 新增提供者空白表單 | 外部系統設定與登入往返 |
 | [Entra ID](spp-entra-id.md) | 使用者提供的 SAML、憑證、SPP 同盟及使用者設定，加上 2026-10-01 Azure 需要指派與空指派清單，共 6 張去識別實圖 | 一般使用者指派完成、claim 實值及 SAML 登入往返；本次唯讀，未修改設定 |
-| [Entra ID 帳號代登](spp-entra-rdp-injection.md) | 2026-12-16 OBS 錄影：Azure 角色、OATH 權杖、TOTP 註冊、SPP Other Directory 資產與目錄帳戶原則、SPS EntraID_Only 與 DNS，共 20 張去識別截圖；手動 RDP 檔與 SCALUS 代登、錄影回放均成功 | `whoami` 登入身分、負向測試、專用 SPS 連線原則 |
+| [Entra ID 帳號代登](spp-entra-rdp-injection.md) | 2026-12-16 OBS 錄影：Azure 角色、OATH 權杖、TOTP 註冊、SPP Other Directory 資產與目錄帳戶原則、SPS EntraID_Only、專用連線原則 EntraID_rdp（3390）與 DNS，共 21 張截圖；手動 RDP 檔與 SCALUS 代登、錄影回放均成功 | `whoami` 登入身分、負向測試 |
 | [OCR](sps-ocr.md) | full_indexing、語言、RDP 指派、Indexer Status | 新側錄的中文與英文搜尋命中率 |
 | [SPS 備份封存](sps-backup-archive.md) | 系統備份、封存門檻與連線指派 | 目的地檔案、封存、回放與還原 |
 | [清理](sps-audit-cleanup.md) | 原則清單及保留分布 | 任何刪除作業 |
