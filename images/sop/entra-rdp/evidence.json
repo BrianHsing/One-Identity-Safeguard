@@ -242,15 +242,15 @@
   {
     "file": "spp-audit-player.png",
     "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
-    "video_time": "41:05",
+    "video_time": "41:08",
     "crop": [
-      400,
+      190,
       200,
-      1520,
-      840
+      1900,
+      960
     ],
     "redaction_rectangles": [],
-    "sha256": "30a0268f56fbe07227962dc699971f7085a43a86fee1a4ea11587c54422dc83a"
+    "sha256": "320780e659e3161ce21d647dd006cc104c7e2b53093c2ed7cca5d870cdfc8f30"
   },
   {
     "file": "security-info-qr-code.png",

@@ -224,7 +224,7 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    ![SPP 活動中心錄影播放](../../images/sop/entra-rdp/spp-audit-player.png)
 
-   圖 20：One Identity Session Audit Player 播放 vm02 工作階段錄影。
+   圖 20：在 SPP 活動中心以 One Identity Session Audit Player 回放這次工作階段，可看到 vm02 的 Server Manager 畫面。
 
 | 測試項目 | 通過條件 | 本次結果 |
 |---|---|---|
