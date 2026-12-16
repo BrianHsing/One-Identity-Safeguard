@@ -251,5 +251,51 @@
     ],
     "redaction_rectangles": [],
     "sha256": "30a0268f56fbe07227962dc699971f7085a43a86fee1a4ea11587c54422dc83a"
+  },
+  {
+    "file": "security-info-qr-code.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "08:12",
+    "crop": [
+      0,
+      280,
+      1300,
+      960
+    ],
+    "redaction_rectangles": [
+      [
+        700,
+        110,
+        1080,
+        370
+      ]
+    ],
+    "sha256": "c824271dde02aa1e9b622fa90a8073f1cb1eb04ad7e6e2e58eee7e625c9fd6d9"
+  },
+  {
+    "file": "spp-totp-authenticator-upload.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "30:14",
+    "crop": [
+      96,
+      120,
+      1240,
+      560
+    ],
+    "redaction_rectangles": [],
+    "sha256": "622056586751ba9dbc7bc40c1a6803b60873daae1cb9fa03e5d0e6f12b24d50c"
+  },
+  {
+    "file": "spp-totp-code-generated.png",
+    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
+    "video_time": "09:15",
+    "crop": [
+      96,
+      120,
+      1240,
+      560
+    ],
+    "redaction_rectangles": [],
+    "sha256": "fed04a62f294ebd5400a95459cbe6865270805a5c2f6d3de60d7051bc774e63e"
   }
 ]

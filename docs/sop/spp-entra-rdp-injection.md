@@ -61,42 +61,76 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
 圖 2：「軟體 OATH 權杖 設定」已啟用，目標為所有使用者。
 
-### 第三階段 為代登帳號註冊 TOTP，並交給 SPP 保管
+### 第三階段 SPP：建立 Entra 目錄資產與代登帳號
 
-此階段要在兩個視窗之間交替操作：Entra 的「安全性資訊」頁面負責產生金鑰，SPP 的帳號「TOTP 驗證器」負責保管並產生驗證碼。
-
-1. 以代登帳號用無痕視窗登入 `https://aka.ms/mysecurityinfo`，選「新增登入方法 > Microsoft Authenticator」，再選「我想要使用其他驗證器應用程式」，按「下一步」直到出現 QR 代碼。
-
-   ![安全性資訊：在應用程式中設定您的帳戶](../../images/sop/entra-rdp/security-info-other-app.png)
-
-   圖 3：選擇其他驗證器應用程式後的設定畫面，下一步會顯示 QR 代碼與祕密金鑰。
-
-2. 在 SPP 開啟代登帳號，進入「密碼」分頁的 **TOTP 驗證器 > 設定**，上傳 QR 代碼圖檔或輸入祕密金鑰。完成後 SPP 會顯示「已新增」與一組 6 位數驗證碼。
-3. 回到安全性資訊頁面，輸入 SPP 顯示的驗證碼，看到「已新增 Authenticator 應用程式」即完成。
-
-   ![安全性資訊：已新增 Authenticator 應用程式](../../images/sop/entra-rdp/security-info-added.png)
-
-   圖 4：安全性資訊確認新增成功。
-
-**QR 代碼與祕密金鑰等同第二因素本身**。完成後刪除為了上傳而存下的 QR 圖檔，不要放進工單、截圖或文件。建議代登帳號只註冊這一組 TOTP，不同時註冊 Microsoft Authenticator，避免系統偏好的 MFA 改送推播、SPP 無法回應（此點為依機制推論）。
-
-### 第四階段 SPP：建立 Entra 目錄資產與代登帳號
+先在 SPP 建好帳號，第四階段註冊 TOTP 時才有地方保管金鑰。
 
 1. 到「資產管理 > 資產 > 新增」，**平台**選 `Other Directory`。在平台清單搜尋 `Entra` 或 `Azure` 都找不到專用平台。
 2. 「網域名稱」填 Entra 網域（本次 `yhisec.com`），名稱可取 `Entra ID - yhisec.com`，驗證類型維持「無」，儲存。
 
    ![SPP 新增 Other Directory 資產](../../images/sop/entra-rdp/spp-other-directory-asset.png)
 
-   圖 5：平台為 Other Directory，網域名稱填 yhisec.com。
+   圖 3：平台為 Other Directory，網域名稱填 yhisec.com。
 
 3. 在這個資產底下新增帳號，**名稱只填帳號前段**（本次 `brian.hsing`），不要填完整 UPN。SPP 會自動補上 `@` 與資產網域；若填完整 UPN，送到 SPS 的帳號會變成 `brian.hsing@yhisec.com@yhisec.com`，代登一定失敗。
-4. 在帳號「密碼」分頁按 **設定**，手動輸入代登帳號目前的 Entra 密碼；再依第三階段設定 TOTP 驗證器。
+4. 在帳號「密碼」分頁的 **密碼** 卡片按 **設定**，手動輸入代登帳號目前的 Entra 密碼。
+
+**不要對這個帳號按「檢查」或「變更」**。官方說明 Other Directory 等通用平台在 SPP 變更密碼時不會寫回實際目錄，SPP 與 Entra 的密碼會不同步。[One Identity 通用平台說明](https://support.oneidentity.com/technical-documents/one-identity-safeguard-for-privileged-passwords/7.2/administration-guide/56) Entra 端改密碼後，要同步到 SPP 手動「設定」。
+
+### 第四階段 註冊 TOTP：Entra 產生 QR 代碼，交給 SPP 保管
+
+這個階段在兩個視窗之間來回：Entra 的「安全性資訊」產生 QR 代碼，SPP 讀取 QR 代碼後產生驗證碼，再回 Entra 輸入驗證碼完成註冊。兩個視窗都先開好，中途不要關閉安全性資訊的對話框。
+
+| 步驟 | 在哪裡操作 | 動作 |
+|---|---|---|
+| 1 | 安全性資訊 | 新增登入方法，選其他驗證器應用程式，顯示 QR 代碼 |
+| 2 | 本機 | 把 QR 代碼截圖存成圖檔 |
+| 3 | SPP | 帳號的 TOTP 驗證器 > 設定，上傳 QR 圖檔 |
+| 4 | SPP | 記下畫面上的設定確認代碼 |
+| 5 | 安全性資訊 | 按下一步，輸入確認代碼，完成 |
+
+1. 以代登帳號用無痕視窗登入 `https://aka.ms/mysecurityinfo`，按「新增登入方法 > Microsoft Authenticator」。在「安裝 Microsoft Authenticator」畫面選 **我想要使用其他驗證器應用程式**，再按「下一步」。
+
+   ![安全性資訊：在應用程式中設定您的帳戶](../../images/sop/entra-rdp/security-info-other-app.png)
+
+   圖 4：選擇其他驗證器應用程式後的畫面，按「下一步」會顯示 QR 代碼。
+
+2. 畫面出現「掃描 QR 代碼」。用截圖工具只框選 QR 代碼並存成圖檔（PNG）。對話框保持開啟，先不要按「下一步」。
+
+   ![安全性資訊：掃描 QR 代碼](../../images/sop/entra-rdp/security-info-qr-code.png)
+
+   圖 5：QR 代碼對話框，QR 代碼已遮蔽。若要改用文字金鑰，按「Can't scan the QR code?」可顯示祕密金鑰。
+
+3. 回到 SPP，開啟第三階段建立的帳號，在「密碼」分頁的 **TOTP 驗證器** 卡片按 **設定**。維持預設的 **QR 碼影像**，按「瀏覽您的電腦」選取剛才的圖檔（或把圖檔拖曳進去）。若手上是祕密金鑰，改選 **URI 或機密字串** 貼上。
+
+   ![SPP 設定 TOTP 驗證器](../../images/sop/entra-rdp/spp-totp-authenticator-upload.png)
+
+   圖 6：SPP「設定 TOTP 驗證器」，可上傳 QR 碼影像或輸入 URI／機密字串。
+
+4. 上傳成功後 SPP 顯示「已為帳戶…新增驗證器」與 **設定確認代碼**（6 位數，旁邊有倒數秒數）。先不要按「完成」離開，記下代碼。
+
+   ![SPP 產生設定確認代碼](../../images/sop/entra-rdp/spp-totp-code-generated.png)
+
+   圖 7：SPP 新增驗證器成功並顯示設定確認代碼。代碼每 30 秒更新，圖中數字已失效。
+
+5. 回到安全性資訊，按「下一步」，輸入 SPP 目前顯示的代碼。看到「已新增 Authenticator 應用程式」後按「完成」，再回 SPP 按「完成」。
+
+   ![安全性資訊：已新增 Authenticator 應用程式](../../images/sop/entra-rdp/security-info-added.png)
+
+   圖 8：安全性資訊確認新增成功。
+
+6. 確認 SPP 帳號的密碼與 TOTP 驗證器兩張卡片都已打勾。
 
    ![SPP 帳號密碼與 TOTP 驗證器](../../images/sop/entra-rdp/spp-entra-account-password-totp.png)
 
-   圖 6：密碼與 TOTP 驗證器都已設定（打勾）。「已檢查／已變更」的警告表示 SPP 沒有檢查或輪換過密碼，對 Other Directory 屬預期狀態。
+   圖 9：密碼與 TOTP 驗證器都已設定。「已檢查／已變更」的警告表示 SPP 沒有檢查或輪換過密碼，對 Other Directory 屬預期狀態。
 
-**不要對這個帳號按「檢查」或「變更」**。官方說明 Other Directory 等通用平台在 SPP 變更密碼時不會寫回實際目錄，SPP 與 Entra 的密碼會不同步。[One Identity 通用平台說明](https://support.oneidentity.com/technical-documents/one-identity-safeguard-for-privileged-passwords/7.2/administration-guide/56) Entra 端改密碼後，要同步到 SPP 手動「設定」。
+注意事項：
+
+- 代碼過期就輸入 SPP 畫面上更新後的新代碼。SPP 畫面提示，若在 Entra 確認之前就離開或用完代碼，必須移除驗證器重新設定。
+- **QR 代碼與祕密金鑰等同第二因素本身**。完成後刪除 QR 圖檔，不要放進工單、截圖或文件。
+- 之後若在 SPP 重建這個帳號，要重新上傳同一張 QR 圖檔；圖檔已刪除時，到安全性資訊刪掉舊的驗證器再重新註冊。
+- 建議代登帳號只註冊這一組 TOTP，不同時註冊 Microsoft Authenticator，避免系統偏好的 MFA 改送推播、SPP 無法回應（此點為依機制推論）。
 
 ### 第五階段 SPP：目標資產的網路位址填 Entra 裝置名稱
 
@@ -104,7 +138,7 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
 ![SPP vm02 資產連線設定](../../images/sop/entra-rdp/spp-vm02-network-address.png)
 
-圖 7：網路位址為 vm02。
+圖 10：網路位址為 vm02。
 
 這是 SPP 9.0 文件明列的條件：網路位址必須與 Entra 裝置名稱完全一致。Microsoft 也說明 Entra 驗證的 RDP 不能使用 IP，名稱必須與 Entra 裝置的主機名稱相符且可解析。[Microsoft 名稱要求](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows) 不要填 IP，也不要填 `vm02.taiwannorth.cloudapp.azure.com` 之類的 Azure DNS 名稱。
 
@@ -116,7 +150,7 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    ![AD DNS 新增 vm02 A 記錄](../../images/sop/entra-rdp/dns-a-record-vm02.png)
 
-   圖 8：brian.local 區域中的 vm02 主機 (A) 記錄，IP 已遮蔽。
+   圖 11：brian.local 區域中的 vm02 主機 (A) 記錄，IP 已遮蔽。
 
    ```powershell
    Add-DnsServerResourceRecordA -ZoneName "<CUSTOMER_AD_DOMAIN>" -Name "vm02" -IPv4Address "<CUSTOMER_VM_IP>"
@@ -129,13 +163,13 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    ![SPS Naming 搜尋網域](../../images/sop/entra-rdp/sps-naming-search-domain.png)
 
-   圖 9：DNS search domain 改為 brian.local。
+   圖 12：DNS search domain 改為 brian.local。
 
-3. **SPP**：到「裝置管理 > 裝置 > 網路」，編輯網路介面，DNS 伺服器為 AD DNS，**DNS 尾碼** 填 `brian.local`，儲存。未設定時，申請 RDP 會出現「無法判定系統 'vm02' 的 IP 位址 (56)。(90012)」，處理方式見 [KB-008](../kb/spp-rdp-hostname-resolution-90012.md)。
+3. **SPP**：到「裝置管理 > 裝置 > 網路」，編輯網路介面，**DNS 尾碼** 填 `brian.local`，儲存並在確認視窗按「儲存網路變更」。只需設定一次；漏設時的錯誤訊息見 [KB-008](../kb/spp-rdp-hostname-resolution-90012.md)。
 
    ![SPP 網路介面 DNS 尾碼](../../images/sop/entra-rdp/spp-network-dns-suffix.png)
 
-   圖 10：SPP 網路介面加入 DNS 尾碼 brian.local。
+   圖 13：SPP 網路介面加入 DNS 尾碼 brian.local。
 
 ### 第七階段 SPS：RDP Settings 只啟用 Entra ID 驗證
 
@@ -143,19 +177,19 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    ![SPS 新增 RDP Settings](../../images/sop/entra-rdp/sps-rdp-settings-new.png)
 
-   圖 11：新增 EntraID_Only，預設驗證模式仍是 NTLM。
+   圖 14：新增 EntraID_Only，預設驗證模式仍是 NTLM。
 
 2. 在 **Authentication mode** 取消 **Enable NTLM Authentication**，勾選 **Enable Entra ID Authentication**，保留 Server logon screen，按 **Commit**。
 
    ![SPS Authentication mode](../../images/sop/entra-rdp/sps-rdp-settings-auth-mode.png)
 
-   圖 12：NTLM 已取消、Entra ID 已勾選。
+   圖 15：NTLM 已取消、Entra ID 已勾選。
 
 3. 到 **Traffic Controls > RDP > Connections**，把 SPP 引用的連線原則 **RDP settings** 改為 `EntraID_Only`，按 **Commit**。
 
    ![SPS 連線原則套用 EntraID_Only](../../images/sop/entra-rdp/sps-connection-rdp-settings.png)
 
-   圖 13：safeguard_rdp 的 RDP settings 改為 EntraID_Only。
+   圖 16：safeguard_rdp 的 RDP settings 改為 EntraID_Only。
 
 本次實驗室直接修改共用的 `safeguard_rdp`。正式環境應另建專用連線原則（不同監聽連接埠或 IP），否則同一原則下以 NTLM 代登的 AD 主機會受影響。
 
@@ -164,43 +198,39 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 在權利新增存取要求原則（本次 `Entra ID_RDP`），要求類型選「工作階段 > RDP」：
 
 1. **安全性** 分頁的 **SPS 連線原則** 選第七階段套用 EntraID_Only 的連線原則。
-2. **以資產為基礎的工作階段存取** 選 **目錄帳戶**，按 **瀏覽** 選第四階段的帳號。帳號必須掛在目錄類型資產下才會出現在清單中。
+2. **以資產為基礎的工作階段存取** 選 **目錄帳戶**，按 **瀏覽** 選第三階段的帳號。帳號必須掛在目錄類型資產下才會出現在清單中。
 3. 不勾選「在簽入後變更密碼」。Other Directory 帳號的密碼變更不會寫回 Entra，勾選只會讓 SPP 記錄與實際密碼不一致。
 4. **範圍** 加入目標 VM 資產。
 
 ![存取要求原則安全性分頁](../../images/sop/entra-rdp/spp-policy-directory-account.png)
 
-圖 14：SPS 連線原則為 safeguard_rdp，以資產為基礎的工作階段存取選目錄帳戶 brian.hsing。
+圖 17：SPS 連線原則為 safeguard_rdp，以資產為基礎的工作階段存取選目錄帳戶 brian.hsing。
 
-### 第九階段 SCALUS 範本檢查
+### 第九階段 申請與驗收
 
-用 SCALUS 啟動 RDP 前，先到 SCALUS **Applications > WindowsRDPDesktopOrApp** 檢查範本，確認 `screen mode id` 一行是 `screen mode id:i:1`（冒號），不是 `screen mode id:i;1`（分號）。本次 SCALUS 2.0.0 範本有此錯字，導致 mstsc 無法載入檔案，詳見 [KB-009](../kb/scalus-rdp-template-screen-mode.md)。
-
-### 第十階段 申請與驗收
-
-1. 以申請人登入 SPP，「新增要求」選目標 VM 與代登帳號，送出後按 **啟動 RDP 工作階段**。要求面板可看到使用者名稱連線字串與「MFA 代碼 (OTP)」，兩者都由 SPP 提供。
+1. 以申請人登入 SPP，「新增要求」選目標 VM 與代登帳號，送出後按 **啟動 RDP 工作階段**（由 SCALUS 開啟 mstsc），或用下拉選單下載 RDP 檔手動開啟。要求面板可看到使用者名稱連線字串與「MFA 代碼 (OTP)」，兩者都由 SPP 提供。
 
    ![SPP 要求與 OTP 欄位](../../images/sop/entra-rdp/spp-request-password-otp.png)
 
-   圖 15：要求面板包含連線字串與 MFA 代碼 (OTP)，內容預設遮蔽。
+   圖 18：要求面板包含連線字串與 MFA 代碼 (OTP)，內容預設遮蔽。
 
 2. mstsc 出現遠端桌面連線提示時，核對連線對象為 SPS 後允許。登入後應直接進入目標 VM 桌面，不需手動輸入 Entra 密碼或驗證碼。
 
    ![已代登進入 vm02](../../images/sop/entra-rdp/vm02-session-logged-in.png)
 
-   圖 16：經 SPS 連入 vm02，電腦名稱 vm02、工作群組 WORKGROUP（只加入 Entra ID，未加入 AD 網域，屬正常）。
+   圖 19：經 SPS 連入 vm02，電腦名稱 vm02、工作群組 WORKGROUP（只加入 Entra ID，未加入 AD 網域，屬正常）。
 
 3. 到 SPP「報告 > 活動中心」或 SPS Search 開啟此工作階段錄影，確認可播放。
 
    ![SPP 活動中心錄影播放](../../images/sop/entra-rdp/spp-audit-player.png)
 
-   圖 17：One Identity Session Audit Player 播放 vm02 工作階段錄影。
+   圖 20：One Identity Session Audit Player 播放 vm02 工作階段錄影。
 
 | 測試項目 | 通過條件 | 本次結果 |
 |---|---|---|
 | 下載 RDP 檔 | 使用者名稱連線字串結尾為 `帳號@網域%裝置名稱` | 通過：`brian.hsing@yhisec.com%vm02` |
 | 手動開啟 RDP 檔代登 | 直接進入目標桌面 | 通過 |
-| SCALUS 啟動代登 | 直接進入目標桌面 | 修正範本後通過 |
+| SCALUS 啟動代登 | 直接進入目標桌面 | 通過 |
 | 錄影回放 | SPP／SPS 可播放 | 通過 |
 | 登入身分 | `whoami` 顯示 `azuread\` 帳號 | 未記錄，驗收時補做 |
 | 負向測試 | 移除 VM 登入角色後應被拒 | 未測 |
@@ -213,10 +243,9 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 |---|---|---|
 | AADSTS293004：target-device identifier 找不到 | 連線使用的名稱與 Entra 裝置名稱不符（IP 或 Azure FQDN） | [KB-007](../kb/entra-rdp-aadsts293004.md) |
 | 無法判定系統 'vm02' 的 IP 位址 (56)。(90012) | SPP 無法解析資產網路位址 | [KB-008](../kb/spp-rdp-hostname-resolution-90012.md) |
-| SCALUS 啟動後 mstsc「從檔案…載入時發生錯誤」，SPS 無連線紀錄 | SCALUS RDP 範本格式錯誤 | [KB-009](../kb/scalus-rdp-template-screen-mode.md) |
-| 連線字串出現 `帳號@網域@網域` | SPP 帳號名稱填了完整 UPN | 第四階段步驟 3 |
+| 連線字串出現 `帳號@網域@網域` | SPP 帳號名稱填了完整 UPN | 第三階段步驟 3 |
 | Your account is configured to prevent you from using this device | 代登帳號沒有 VM 登入角色 | 第一階段 |
-| The sign-in method you're trying to use isn't allowed | 條件式存取要求的驗證方法 TOTP 無法滿足 | 第二、三階段 |
+| The sign-in method you're trying to use isn't allowed | 條件式存取要求的驗證方法 TOTP 無法滿足 | 第二、四階段 |
 
 ### 安全與維運
 
@@ -232,4 +261,4 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 - [Microsoft：管理 OATH 權杖](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-manage-oath-tokens)
 - [SPP 整合 Microsoft Entra ID（SAML 登入 SPP）](spp-entra-id.md)
 - [SCALUS 安裝與設定](scalus-install.md)
-- [KB-007 AADSTS293004](../kb/entra-rdp-aadsts293004.md)｜[KB-008 SPP 無法判定 IP](../kb/spp-rdp-hostname-resolution-90012.md)｜[KB-009 SCALUS 範本錯字](../kb/scalus-rdp-template-screen-mode.md)
+- [KB-007 AADSTS293004](../kb/entra-rdp-aadsts293004.md)｜[KB-008 SPP 無法判定 IP](../kb/spp-rdp-hostname-resolution-90012.md)
