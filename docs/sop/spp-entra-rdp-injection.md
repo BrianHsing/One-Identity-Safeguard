@@ -99,7 +99,7 @@ SPP 文件要求 Entra 帳號的 MFA 使用 Software OATH tokens（TOTP），不
 
    ![安全性資訊：掃描 QR 代碼](../../images/sop/entra-rdp/security-info-qr-code.png)
 
-   圖 5：QR 代碼對話框，QR 代碼已遮蔽。若要改用文字金鑰，按「Can't scan the QR code?」可顯示祕密金鑰。
+   圖 5：QR 代碼對話框。圖中為測試用 QR 代碼，測試後已重新註冊，不再有效。若要改用文字金鑰，按「Can't scan the QR code?」可顯示祕密金鑰。
 
 3. 回到 SPP，開啟第三階段建立的帳號，在「密碼」分頁的 **TOTP 驗證器** 卡片按 **設定**。維持預設的 **QR 碼影像**，按「瀏覽您的電腦」選取剛才的圖檔（或把圖檔拖曳進去）。若手上是祕密金鑰，改選 **URI 或機密字串** 貼上。
 

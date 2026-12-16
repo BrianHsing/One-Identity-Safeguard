@@ -262,15 +262,9 @@
       1300,
       960
     ],
-    "redaction_rectangles": [
-      [
-        700,
-        110,
-        1080,
-        370
-      ]
-    ],
-    "sha256": "c824271dde02aa1e9b622fa90a8073f1cb1eb04ad7e6e2e58eee7e625c9fd6d9"
+    "redaction_rectangles": [],
+    "sha256": "88ea747622fd835ef9dfaf2705f71db4dbedb5b56a8aeb2fad16536ba2a1d442",
+    "note": "測試用 QR 代碼，使用者表示已更換，未遮蔽"
   },
   {
     "file": "spp-totp-authenticator-upload.png",

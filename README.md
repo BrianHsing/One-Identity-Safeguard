@@ -135,4 +135,3 @@ SPP 處理申請與核准，SPS 依連線及通道原則代理工作階段。是
 - [SPP 資產、帳號與密碼 CSV 匯入](docs/kb/spp-csv-import.md)（[獨立 CSV 範例](examples/spp-csv-import/README.md)）
 - [Entra ID 帳號 RDP 登入出現 AADSTS293004](docs/kb/entra-rdp-aadsts293004.md)
 - [SPP 無法下載 RDP 檔：無法判定系統的 IP 位址 (90012)](docs/kb/spp-rdp-hostname-resolution-90012.md)
-- [SCALUS 啟動 RDP 出現載入錯誤（範本 screen mode 錯字）](docs/kb/scalus-rdp-template-screen-mode.md)

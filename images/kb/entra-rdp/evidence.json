@@ -11,38 +11,5 @@
     ],
     "redaction_rectangles": [],
     "sha256": "5f689da0d31bd0a4f9dd0d2ad98b6e1c0fe12ca2321909c2c466fae5e6382b4b"
-  },
-  {
-    "file": "scalus-load-error.png",
-    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
-    "video_time": "25:15",
-    "crop": [
-      200,
-      180,
-      1900,
-      600
-    ],
-    "redaction_rectangles": [
-      [
-        140,
-        196,
-        222,
-        215
-      ]
-    ],
-    "sha256": "74c4f2438492954f86f4f9f3f2f7fb8d7a555d3b29f4e293cf366950b8f9efc6"
-  },
-  {
-    "file": "scalus-template-screen-mode.png",
-    "source": "OBS 錄影 2026-12-16_20-06-21.mp4",
-    "video_time": "51:32",
-    "crop": [
-      340,
-      110,
-      1580,
-      960
-    ],
-    "redaction_rectangles": [],
-    "sha256": "ab5b42675628be0f0d54fbc968800574f16bec6fbe6f2923414e42107ddbd7f4"
   }
 ]
